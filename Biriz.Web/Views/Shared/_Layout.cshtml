@@ -1,0 +1,100 @@
+@{
+    var rol = ViewBag.Rol as string;
+    var kullanici = ViewBag.Kullanici as string;
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+    var afetler = ViewBag.AktifAfetler as Tablo;
+
+    // Menüde kim neyi görür (asıl yetki kontrolü yine veritabanında yapılır)
+    var Y = OturumBilgisi.Yonetici; var I = OturumBilgisi.Isletme; var G = OturumBilgisi.Gonullu;
+    var K = OturumBilgisi.Koordinator; var R = OturumBilgisi.Raporlama; var U = OturumBilgisi.Uygulama;
+    var menu = new List<(string Ad, string Ikon, string Ctrl, string[] Roller)>
+    {
+        ("Genel Bakış",   "grid-1x2",            "Panel",        new[] { Y, R }),
+        ("İşletme Paneli","shop",                "Market",       new[] { Y, I }),
+        ("Askıda",        "bag-heart",           "Askida",       new[] { Y, I, K, U }),
+        ("Afet Modu",     "exclamation-diamond", "Afet",         new[] { Y, K }),
+        ("Talepler",      "inboxes",             "Talepler",     new[] { Y, K }),
+        ("Kullanıcılar",  "people",              "Kullanicilar", new[] { Y, K }),
+        ("Görevlerim",    "truck",               "Gonullu",      new[] { G }),
+        ("Raporlar",      "bar-chart",           "Raporlar",     new[] { Y, K, R }),
+        ("Yetki Testi",   "shield-lock",         "Yetki",        new[] { Y, I, G, K, R, U }),
+    };
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Birİz</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+@if (kullanici != null)
+{
+    <nav class="navbar navbar-expand-xl navbar-dark bz-nav sticky-top py-1">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand bz-marka fw-bold d-flex align-items-center gap-2" asp-controller="Panel" asp-action="Index">
+                <span class="bz-logo"><i class="bi bi-people-fill"></i></span> Bir<b>İz</b>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menu">
+                <ul class="navbar-nav me-auto">
+                    @foreach (var m in menu.Where(m => rol != null && m.Roller.Contains(rol)))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-3 @(ctrl == m.Ctrl ? "active" : "")" asp-controller="@m.Ctrl" asp-action="Index">
+                                <i class="bi bi-@m.Ikon me-1"></i>@m.Ad
+                            </a>
+                        </li>
+                    }
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="text-white small">
+                        <i class="bi bi-person-circle me-1"></i>@kullanici
+                        <span class="badge text-bg-@OturumBilgisi.RolRengi(rol) ms-1">@OturumBilgisi.RolAdi(rol)</span>
+                    </span>
+                    <form asp-controller="Hesap" asp-action="Cikis" method="post" class="m-0">
+                        <button class="btn btn-sm btn-outline-light"><i class="bi bi-box-arrow-right"></i> Çıkış</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+    @if (afetler != null)
+    {
+        <div class="bz-afet-seridi px-4 py-2 d-flex align-items-center gap-2 flex-wrap">
+            <i class="bi bi-broadcast"></i><strong>AFET MODU AKTİF:</strong>
+            @for (int i = 0; i < afetler.Satirlar.Count; i++)
+            {
+                <span class="badge bg-light text-danger">@afetler.Hucre(i, "afet_adi") · @afetler.Hucre(i, "il_adi") · @afetler.Hucre(i, "gecen_gun"). gün</span>
+            }
+            <span class="small opacity-75">Bu illerdeki işletmelerin SKT bağışları ve talepler önceliklendirilir.</span>
+        </div>
+    }
+}
+
+<main class="container-fluid px-4 py-4">
+    @if (TempData["Bildirim"] is string bildirim)
+    {
+        var tur = TempData["BildirimTuru"] as string ?? "success";
+        var ikon = tur switch { "success" => "check-circle", "warning" => "shield-exclamation", "info" => "info-circle", _ => "x-octagon" };
+        <div class="alert alert-@tur alert-dismissible fade show d-flex gap-2" role="alert">
+            <i class="bi bi-@ikon"></i><div>@bildirim</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @RenderBody()
+</main>
+
+<footer class="text-center text-muted small pb-4">
+    Birİz · Mahalle Dayanışma ve Afet Destek Platformu · Veritabanı Yönetim Sistemleri Projesi
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,45 @@
+@{
+    ViewData["Title"] = "Askıda";
+    var iller = (Tablo)ViewBag.Iller;
+    var secili = ViewBag.Il as string;
+}
+<div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-3">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-bag-heart me-1"></i>Askıdaki ürünler</h4>
+        <div class="text-muted small">Komşuların ve işletmelerin bıraktığı ürünler. "Veren el alan eli görmez": bırakanın kimliği hiçbir ekranda görünmez.</div>
+    </div>
+    <form method="get" class="d-flex gap-2">
+        <select name="il" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">Tüm iller</option>
+            @if (iller.Tamam)
+            {
+                for (int i = 0; i < iller.Satirlar.Count; i++)
+                {
+                    var v = iller.Hucre(i, "il_adi")?.ToString();
+                    <option value="@v" selected="@(v == secili)">@v</option>
+                }
+            }
+        </select>
+    </form>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-9">
+        <div class="card"><div class="card-body p-0">
+            <partial name="_Tablo" model="(Tablo)ViewBag.Liste" view-data='new ViewDataDictionary(ViewData) { ["Bos"] = "Bu ilde askıda ürün yok." }' />
+        </div></div>
+    </div>
+    <div class="col-xl-3">
+        <div class="card"><div class="card-header"><i class="bi bi-qr-code me-1"></i>Askıdan ürün al</div>
+            <div class="card-body">
+                <form asp-action="TeslimAl" method="post" class="vstack gap-2">
+                    <input type="hidden" name="il" value="@secili" />
+                    <div><label class="form-label">Askı no</label><input name="askida" type="number" class="form-control form-control-sm" required /></div>
+                    <div><label class="form-label">Kullanıcı no</label><input name="alici" type="number" class="form-control form-control-sm" required /></div>
+                    <div><label class="form-label">Adet</label><input name="adet" type="number" min="1" value="1" class="form-control form-control-sm" required /></div>
+                    <button class="btn btn-bz btn-sm">Teslim kodu al</button>
+                    <div class="small text-muted">6 haneli tek kullanımlık kod üretilir; ürün işletmede bu kodla teslim alınır.</div>
+                </form>
+            </div></div>
+    </div>
+</div>

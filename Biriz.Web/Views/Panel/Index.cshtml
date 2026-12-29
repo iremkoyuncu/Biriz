@@ -1,0 +1,40 @@
+@{
+    ViewData["Title"] = "Genel Bakış";
+    var ozet = (Tablo)ViewBag.Ozet;
+    string O(string k) => ozet.Tamam && ozet.Satirlar.Count > 0 ? Bicim.Yaz(ozet.Hucre(0, k)) : "—";
+}
+<div class="d-flex justify-content-between align-items-end mb-3">
+    <div>
+        <h4 class="fw-bold mb-0">Genel Bakış</h4>
+        <div class="text-muted small">Normal günlerde mahalle dayanışması, afette koordinasyon: aynı veritabanı, aynı işletmeler.</div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="bz-sayac d-flex justify-content-between"><div><div class="deger">@O("isletme")</div><div class="etiket">Kayıtlı işletme</div></div><i class="bi bi-shop"></i></div></div>
+    <div class="col-md-3"><div class="bz-sayac d-flex justify-content-between"><div><div class="deger">@O("askiya")</div><div class="etiket">Askıya bırakılan ürün</div></div><i class="bi bi-bag-heart"></i></div></div>
+    <div class="col-md-3"><div class="bz-sayac d-flex justify-content-between"><div><div class="deger">@O("teslim")</div><div class="etiket">Askıdan teslim alınan</div></div><i class="bi bi-hand-thumbs-up"></i></div></div>
+    <div class="col-md-3"><div class="bz-sayac d-flex justify-content-between"><div><div class="deger">%@O("oran")</div><div class="etiket">Günlük talep karşılanma</div></div><i class="bi bi-check2-circle"></i></div></div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header"><i class="bi bi-broadcast me-1 text-danger"></i>Aktif afetler</div>
+    <div class="card-body p-0">
+        <partial name="_Tablo" model="(Tablo)ViewBag.Afetler" view-data='new ViewDataDictionary(ViewData) { ["Bos"] = "Şu an aktif afet yok. Sistem günlük dayanışma modunda.", ["Gizle"] = "afet_id" }' />
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-6">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-award me-1"></i>En dayanışmacı işletmeler (son 30 gün)</div>
+            <div class="card-body p-0"><partial name="_Tablo" model="(Tablo)ViewBag.EnDayanismaci" /></div>
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-geo-alt me-1"></i>İlçe bazında askı hareketi</div>
+            <div class="card-body p-0"><partial name="_Tablo" model="(Tablo)ViewBag.Ilceler" /></div>
+        </div>
+    </div>
+</div>

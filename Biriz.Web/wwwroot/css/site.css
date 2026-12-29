@@ -1,0 +1,143 @@
+/* Birİz – dayanışma platformu arayüzü */
+:root {
+    --bz-yesil: #1d7a5f;
+    --bz-yesil-koyu: #123d33;
+    --bz-turuncu: #e8772e;
+    --bz-zemin: #f3f5f2;
+    --bz-cizgi: #e3e8e4;
+}
+
+body {
+    background: var(--bz-zemin);
+    font-size: .93rem;
+    color: #1d2a26;
+}
+
+.bz-nav {
+    background: var(--bz-yesil-koyu);
+}
+
+.bz-nav .nav-link {
+    color: rgba(255, 255, 255, .72);
+}
+
+.bz-nav .nav-link:hover,
+.bz-nav .nav-link.active {
+    color: #fff;
+}
+
+.bz-nav .nav-link.active {
+    box-shadow: inset 0 -3px 0 var(--bz-turuncu);
+}
+
+.bz-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--bz-turuncu);
+    color: #fff;
+    font-size: 1.05rem;
+}
+
+.bz-marka {
+    letter-spacing: .3px;
+}
+
+.bz-marka b {
+    color: var(--bz-turuncu);
+}
+
+.bz-afet-seridi {
+    background: #b42318;
+    color: #fff;
+    font-size: .88rem;
+}
+
+.card {
+    border: 1px solid var(--bz-cizgi);
+    border-radius: 14px;
+}
+
+.card-header {
+    background: #fff;
+    border-bottom: 1px solid var(--bz-cizgi);
+    font-weight: 600;
+    border-radius: 14px 14px 0 0 !important;
+}
+
+.bz-sayac {
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    background: #fff;
+    border: 1px solid var(--bz-cizgi);
+    height: 100%;
+}
+
+.bz-sayac .deger {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--bz-yesil-koyu);
+    line-height: 1.1;
+}
+
+.bz-sayac .etiket {
+    color: #5c6b66;
+    font-size: .82rem;
+}
+
+.bz-sayac i {
+    font-size: 1.5rem;
+    color: var(--bz-yesil);
+}
+
+.bz-tablo th {
+    font-size: .76rem;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+    color: #5c6b66;
+    white-space: nowrap;
+    background: #f8faf8 !important;
+}
+
+.bz-tablo td {
+    white-space: nowrap;
+}
+
+.btn-bz {
+    background: var(--bz-yesil);
+    border-color: var(--bz-yesil);
+    color: #fff;
+}
+
+.btn-bz:hover {
+    background: var(--bz-yesil-koyu);
+    border-color: var(--bz-yesil-koyu);
+    color: #fff;
+}
+
+.bz-giris-zemin {
+    background: linear-gradient(135deg, #123d33 0%, #1d7a5f 60%, #e8772e 140%);
+}
+
+.bz-demo {
+    cursor: pointer;
+}
+
+.bz-demo:hover {
+    background: #eef6f2;
+}
+
+code.sql {
+    font-size: .78rem;
+    color: #8a3b12;
+    white-space: normal;
+}
+
+.form-label {
+    font-size: .8rem;
+    font-weight: 600;
+    margin-bottom: .2rem;
+}

@@ -1,0 +1,56 @@
+@{
+    ViewData["Title"] = "Giriş";
+}
+<div class="bz-giris-zemin d-flex align-items-center justify-content-center position-fixed top-0 start-0 w-100 h-100 overflow-auto py-4">
+    <div class="card shadow-lg" style="width: 460px;">
+        <div class="card-body p-4">
+            <div class="text-center mb-4">
+                <span class="bz-logo mb-2" style="width:58px;height:58px;font-size:1.8rem"><i class="bi bi-people-fill"></i></span>
+                <h3 class="fw-bold mb-0 bz-marka">Bir<b>İz</b></h3>
+                <div class="text-muted small">Mahalle dayanışması her gün, afette tek yürek</div>
+            </div>
+
+            @if (ViewBag.Hata is string hata)
+            {
+                <div class="alert alert-danger py-2 small"><i class="bi bi-x-octagon me-1"></i>@hata</div>
+            }
+
+            <form asp-action="Giris" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Veritabanı kullanıcısı</label>
+                    <input name="kullanici" id="kullanici" class="form-control" value="@ViewBag.KullaniciAdi" autocomplete="username" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Şifre</label>
+                    <input name="sifre" id="sifre" type="password" class="form-control" autocomplete="current-password" />
+                </div>
+                <button class="btn btn-bz w-100"><i class="bi bi-box-arrow-in-right me-1"></i>Giriş yap</button>
+            </form>
+
+            <div class="mt-4">
+                <div class="small text-muted mb-2">
+                    <i class="bi bi-info-circle me-1"></i>Demo hesapları (tıklayınca doldurulur). Her hesap MySQL'e
+                    <strong>kendi kullanıcısıyla</strong> bağlanır; neyi görebileceğine veritabanı karar verir.
+                </div>
+                <div class="list-group small">
+                    @foreach (var d in OturumBilgisi.DemoHesaplar)
+                    {
+                        <div class="list-group-item bz-demo" data-k="@d.Kullanici" data-s="@d.Sifre">
+                            <span class="fw-semibold">@d.Kullanici</span>
+                            <span class="text-muted">· @d.Aciklama</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.bz-demo').forEach(el => el.addEventListener('click', () => {
+            document.getElementById('kullanici').value = el.dataset.k;
+            document.getElementById('sifre').value = el.dataset.s;
+        }));
+    </script>
+}

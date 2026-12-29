@@ -1,0 +1,98 @@
+@{
+    ViewData["Title"] = "Talepler";
+    var talepler = (Tablo)ViewBag.Talepler;
+    var urunler = (Tablo)ViewBag.Urunler;
+    var afetler = (Tablo)ViewBag.Afetler;
+    var tur = ViewBag.Tur as string;
+}
+<div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-3">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-inboxes me-1"></i>İhtiyaç talepleri</h4>
+        <div class="text-muted small">Aciliyet skoru (fn_aciliyet_skoru): ürün önceliği + yaş + özel durum + bekleme süresi; afet talepleri +20.</div>
+    </div>
+    <div class="d-flex gap-2">
+        <div class="btn-group btn-group-sm">
+            <a asp-action="Index" class="btn btn-outline-secondary @(tur == null ? "active" : "")">Tümü</a>
+            <a asp-action="Index" asp-route-tur="AFET" class="btn btn-outline-danger @(tur == "AFET" ? "active" : "")">Afet</a>
+            <a asp-action="Index" asp-route-tur="GUNLUK" class="btn btn-outline-primary @(tur == "GUNLUK" ? "active" : "")">Günlük</a>
+        </div>
+        <form asp-action="TopluEslestir" method="post" class="d-flex gap-1">
+            <input type="hidden" name="tur" value="@tur" />
+            <input type="number" name="adet" value="20" min="1" max="500" class="form-control form-control-sm" style="width:80px" />
+            <button class="btn btn-bz btn-sm text-nowrap"><i class="bi bi-lightning-charge me-1"></i>En acilleri eşleştir</button>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-9">
+        <div class="card"><div class="card-body p-0">
+            @if (!talepler.Tamam || talepler.Satirlar.Count == 0)
+            {
+                <partial name="_Tablo" model="talepler" />
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0 bz-tablo">
+                        <thead><tr>
+                            @foreach (var k in talepler.Kolonlar) { <th>@Bicim.Baslik(k)</th> }
+                            <th></th>
+                        </tr></thead>
+                        <tbody>
+                        @foreach (var s in talepler.Satirlar)
+                        {
+                            <tr>
+                                @for (int i = 0; i < talepler.Kolonlar.Count; i++)
+                                {
+                                    var renk = Bicim.Rozet(talepler.Kolonlar[i], s[i]);
+                                    <td>@if (renk != null) { <span class="badge text-bg-@renk">@Bicim.Yaz(s[i])</span> } else { @Bicim.Yaz(s[i]) }</td>
+                                }
+                                <td>
+                                    <form asp-action="Eslestir" method="post" class="m-0">
+                                        <input type="hidden" name="id" value="@s[0]" />
+                                        <input type="hidden" name="tur" value="@tur" />
+                                        <button class="btn btn-outline-success btn-sm py-0">Eşleştir</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div></div>
+    </div>
+    <div class="col-xl-3">
+        <div class="card"><div class="card-header"><i class="bi bi-plus-circle me-1"></i>Yeni talep</div>
+            <div class="card-body">
+                <form asp-action="Yeni" method="post" class="vstack gap-2">
+                    <div><label class="form-label">Kullanıcı no</label><input name="kullanici" type="number" class="form-control form-control-sm" required /></div>
+                    <div><label class="form-label">Ürün</label>
+                        <select name="urun" class="form-select form-select-sm">
+                            @if (urunler.Tamam)
+                            {
+                                for (int i = 0; i < urunler.Satirlar.Count; i++)
+                                {
+                                    <option value="@urunler.Hucre(i, "urun_id")">@urunler.Hucre(i, "urun_adi")</option>
+                                }
+                            }
+                        </select></div>
+                    <div><label class="form-label">Miktar</label><input name="miktar" type="number" min="1" value="1" class="form-control form-control-sm" required /></div>
+                    <div><label class="form-label">Afet</label>
+                        <select name="afet" class="form-select form-select-sm">
+                            <option value="">Günlük (afet değil)</option>
+                            @if (afetler.Tamam)
+                            {
+                                for (int i = 0; i < afetler.Satirlar.Count; i++)
+                                {
+                                    <option value="@afetler.Hucre(i, "afet_id")">@afetler.Hucre(i, "afet_adi")</option>
+                                }
+                            }
+                        </select></div>
+                    <input name="aciklama" class="form-control form-control-sm" placeholder="Açıklama (isteğe bağlı)" maxlength="255" />
+                    <button class="btn btn-bz btn-sm">Talep oluştur</button>
+                </form>
+            </div></div>
+    </div>
+</div>

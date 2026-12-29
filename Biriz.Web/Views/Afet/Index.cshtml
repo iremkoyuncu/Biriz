@@ -1,0 +1,128 @@
+@{
+    ViewData["Title"] = "Afet Modu";
+    var afetler = (Tablo)ViewBag.Afetler;
+    var iller = (Tablo)ViewBag.Iller;
+    var alanlar = (Tablo)ViewBag.Alanlar;
+    var afetId = ViewBag.AfetId?.ToString();
+    string? afetAdi = null;
+    if (afetler.Tamam)
+        for (int i = 0; i < afetler.Satirlar.Count; i++)
+            if (afetler.Hucre(i, "afet_id")?.ToString() == afetId) afetAdi = afetler.Hucre(i, "afet_adi")?.ToString();
+}
+<div class="mb-3">
+    <h4 class="fw-bold mb-0"><i class="bi bi-exclamation-diamond me-1 text-danger"></i>Afet Modu</h4>
+    <div class="text-muted small">Afet başladığında aynı işletmeler, aynı stok ve aynı gönüllüler afet bölgesine yönlendirilir.</div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-broadcast me-1"></i>Aktif afetler</span>
+        @if (afetId != null)
+        {
+            <form asp-action="Kapat" method="post" class="m-0" onsubmit="return confirm('Afet kapatılsın mı? Barınma kayıtları sonlandırılır.')">
+                <input type="hidden" name="afet" value="@afetId" />
+                <button class="btn btn-outline-secondary btn-sm"><i class="bi bi-stop-circle me-1"></i>"@afetAdi" afetini kapat</button>
+            </form>
+        }
+    </div>
+    <div class="card-body p-0">
+        <partial name="_Tablo" model="afetler" view-data='new ViewDataDictionary(ViewData) { ["Bos"] = "Aktif afet yok. Sistem günlük dayanışma modunda." }' />
+    </div>
+    @if (afetler.Tamam && afetler.Satirlar.Count > 0)
+    {
+        <div class="card-footer bg-white d-flex align-items-center gap-2 flex-wrap">
+            <span class="small text-muted me-1">Ayrıntısını görmek istediğiniz afet:</span>
+            @for (int i = 0; i < afetler.Satirlar.Count; i++)
+            {
+                var v = afetler.Hucre(i, "afet_id")?.ToString();
+                <a asp-action="Index" asp-route-afet="@v"
+                   class="btn btn-sm @(v == afetId ? "btn-danger" : "btn-outline-danger")">
+                    <i class="bi bi-geo-alt me-1"></i>@afetler.Hucre(i, "afet_adi")
+                </a>
+            }
+        </div>
+    }
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-house-heart me-1"></i>Toplanma alanları doluluğu</span>
+                <span class="badge text-bg-danger">@afetAdi</span>
+            </div>
+            <div class="card-body p-0"><partial name="_Tablo" model="alanlar" view-data='new ViewDataDictionary(ViewData) { ["Bos"] = "Seçili afet için toplanma alanı yok." }' /></div>
+        </div>
+        <div class="card mt-4">
+            <div class="card-header"><i class="bi bi-box2-heart me-1"></i>@afetAdi: gelen bağışlar (son 50)</div>
+            <div class="card-body p-0"><partial name="_Tablo" model="(Tablo)ViewBag.Bagislar" view-data='new ViewDataDictionary(ViewData) { ["Bos"] = "Bu afete henüz bağış gelmedi." }' /></div>
+        </div>
+    </div>
+    <div class="col-xl-4 vstack gap-4">
+        @if (afetId != null)
+        {
+            <div class="card"><div class="card-header"><i class="bi bi-person-plus me-1"></i>Barınma kaydı</div>
+                <div class="card-body">
+                    <form asp-action="Barinma" method="post" class="vstack gap-2">
+                        <input type="hidden" name="afet" value="@afetId" />
+                        <div><label class="form-label">Kullanıcı no</label><input name="kullanici" type="number" class="form-control form-control-sm" required /></div>
+                        <div><label class="form-label">Toplanma alanı</label>
+                            <select name="alan" class="form-select form-select-sm">
+                                @if (alanlar.Tamam)
+                                {
+                                    for (int i = 0; i < alanlar.Satirlar.Count; i++)
+                                    {
+                                        <option value="@alanlar.Hucre(i, "alan_id")">@alanlar.Hucre(i, "alan_adi") (%@Bicim.Yaz(alanlar.Hucre(i, "doluluk_yuzde")))</option>
+                                    }
+                                }
+                            </select></div>
+                        <div class="small text-muted">Alan doluysa kişi aynı ilçedeki en boş alana yönlendirilir.</div>
+                        <button class="btn btn-bz btn-sm">Kaydet</button>
+                    </form>
+                </div></div>
+            <div class="card"><div class="card-header"><i class="bi bi-person-gear me-1"></i>Gönüllü görevlendir</div>
+                <div class="card-body">
+                    <form asp-action="GorevAta" method="post" class="vstack gap-2">
+                        <input type="hidden" name="afet" value="@afetId" />
+                        <select name="gorevTuru" class="form-select form-select-sm">
+                            <option value="SAGLIK">Sağlık</option><option value="ARAMA_KURTARMA">Arama kurtarma</option>
+                            <option value="PSIKOSOSYAL">Psikososyal destek</option><option value="DAGITIM">Dağıtım</option>
+                            <option value="YEMEK">Yemek</option><option value="LOJISTIK">Lojistik</option>
+                        </select>
+                        <select name="alan" class="form-select form-select-sm">
+                            <option value="">Alan seçilmedi</option>
+                            @if (alanlar.Tamam)
+                            {
+                                for (int i = 0; i < alanlar.Satirlar.Count; i++)
+                                {
+                                    <option value="@alanlar.Hucre(i, "alan_id")">@alanlar.Hucre(i, "alan_adi")</option>
+                                }
+                            }
+                        </select>
+                        <button class="btn btn-bz btn-sm">Uygun gönüllüyü ata</button>
+                    </form>
+                </div></div>
+        }
+        <div class="card border-danger"><div class="card-header text-danger"><i class="bi bi-megaphone me-1"></i>Afet modunu başlat</div>
+            <div class="card-body">
+                <form asp-action="Baslat" method="post" class="vstack gap-2">
+                    <div class="row g-2">
+                        <div class="col-5"><select name="tur" class="form-select form-select-sm">
+                            <option value="DEPREM">Deprem</option><option value="SEL">Sel</option>
+                            <option value="YANGIN">Yangın</option><option value="HEYELAN">Heyelan</option></select></div>
+                        <div class="col-7"><select name="il" class="form-select form-select-sm">
+                            @if (iller.Tamam)
+                            {
+                                for (int i = 0; i < iller.Satirlar.Count; i++)
+                                {
+                                    <option value="@iller.Hucre(i, "il_id")">@iller.Hucre(i, "il_adi")</option>
+                                }
+                            }
+                        </select></div>
+                    </div>
+                    <input name="ad" class="form-control form-control-sm" placeholder="Afet adı (ör. Manisa Depremi)" required maxlength="120" />
+                    <button class="btn btn-danger btn-sm">Afet modunu başlat</button>
+                </form>
+            </div></div>
+    </div>
+</div>

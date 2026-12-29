@@ -1,0 +1,55 @@
+@model List<YetkiDenemesi>
+@{
+    ViewData["Title"] = "Yetki Testi";
+}
+<h4 class="fw-bold mb-0"><i class="bi bi-shield-lock me-1"></i>Yetki testi: "Ne görebiliyorum?"</h4>
+<div class="text-muted small mb-4">
+    Aşağıdaki sorgular <strong>@ViewBag.Kullanici</strong> hesabıyla MySQL'de gerçekten çalıştırıldı; izin/ret kararını veritabanı verdi.
+    Değiştirme denemeleri <code>WHERE 1 = 0</code> ile yapılır, hiçbir satır değişmez. Farklı hesaplarla girip karşılaştırın.
+</div>
+
+<div class="card mb-4"><div class="card-body p-0">
+    <table class="table align-middle mb-0 bz-tablo">
+        <thead><tr><th style="width:44px"></th><th>Deneme</th><th>SQL</th><th>Sonuç / örnek satır</th></tr></thead>
+        <tbody>
+        @foreach (var d in Model)
+        {
+            <tr>
+                <td class="text-center fs-5">
+                    @if (d.Izin) { <i class="bi bi-check-circle-fill text-success"></i> }
+                    else { <i class="bi bi-x-circle-fill text-danger"></i> }
+                </td>
+                <td class="fw-semibold">@d.Baslik</td>
+                <td><code class="sql">@d.Sql</code></td>
+                <td style="white-space:normal; max-width:520px">
+                    @if (!d.Izin)
+                    {
+                        <span class="small text-danger">@d.Mesaj</span>
+                    }
+                    else if (d.Ornek != null && d.Ornek.Satirlar.Count > 0)
+                    {
+                        <span class="small">
+                            @for (int i = 0; i < Math.Min(d.Ornek.Kolonlar.Count, 7); i++)
+                            {
+                                <span class="me-2"><span class="text-muted">@d.Ornek.Kolonlar[i]:</span> @Bicim.Yaz(d.Ornek.Satirlar[0][i])</span>
+                            }
+                        </span>
+                    }
+                    else if (d.Ornek != null)
+                    {
+                        <span class="small text-muted">İzin var, ama bu hesap için satır yok.</span>
+                    }
+                    else
+                    {
+                        <span class="small text-success">İzin var (yetki kontrolünü geçti).</span>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div></div>
+
+<div class="card"><div class="card-header"><i class="bi bi-key me-1"></i>SHOW GRANTS</div>
+    <div class="card-body p-2"><partial name="_Tablo" model="(Tablo)ViewBag.Yetkiler" /></div>
+</div>

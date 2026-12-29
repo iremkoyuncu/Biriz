@@ -1,0 +1,68 @@
+@model Tablo
+@*
+    Bir sorgu sonucunu tablo olarak çizer.
+    ViewData: "Bos" = boş mesajı, "Gizle" = gizlenecek kolonlar (virgüllü)
+*@
+@{
+    var gizle = (ViewData["Gizle"] as string ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries);
+    var kolonlar = Model.Kolonlar.Select((k, i) => (k, i)).Where(x => !gizle.Contains(x.k)).ToList();
+}
+@if (!Model.Tamam)
+{
+    <div class="alert @(Model.YetkiYok ? "alert-warning" : "alert-danger") d-flex gap-2 m-2">
+        <i class="bi bi-@(Model.YetkiYok ? "lock-fill" : "x-octagon")"></i>
+        <div>
+            <strong>@(Model.YetkiYok ? "Bu bölümü görme yetkiniz yok." : "Sorgu hatası")</strong>
+            <div class="small text-body-secondary">@Model.Hata</div>
+        </div>
+    </div>
+}
+else if (Model.Satirlar.Count == 0)
+{
+    <div class="text-muted small py-4 text-center">@(ViewData["Bos"] ?? "Kayıt yok.")</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0 bz-tablo">
+            <thead>
+                <tr>@foreach (var (k, _) in kolonlar) { <th>@Bicim.Baslik(k)</th> }</tr>
+            </thead>
+            <tbody>
+                @foreach (var satir in Model.Satirlar)
+                {
+                    <tr>
+                        @foreach (var (k, i) in kolonlar)
+                        {
+                            var v = satir[i];
+                            var renk = Bicim.Rozet(k, v);
+                            <td>
+                                @if ((k == "doluluk_yuzde" || k == "dayanisma_puani" || k == "karsilanma_orani") && v != null)
+                                {
+                                    var y = Bicim.Sayi(v);
+                                    var c = k == "doluluk_yuzde"
+                                        ? (y >= 100 ? "bg-danger" : y >= 80 ? "bg-warning" : "bg-success")
+                                        : (y >= 60 ? "bg-success" : y >= 30 ? "bg-warning" : "bg-danger");
+                                    <div class="d-flex align-items-center gap-2" style="min-width:130px">
+                                        <div class="progress flex-grow-1" style="height:7px">
+                                            <div class="progress-bar @c" style="width:@(Math.Min(y, 100).ToString(System.Globalization.CultureInfo.InvariantCulture))%"></div>
+                                        </div>
+                                        <span class="small">@Bicim.Yaz(v)</span>
+                                    </div>
+                                }
+                                else if (renk != null)
+                                {
+                                    <span class="badge text-bg-@renk">@Bicim.Yaz(v)</span>
+                                }
+                                else
+                                {
+                                    @Bicim.Yaz(v)
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

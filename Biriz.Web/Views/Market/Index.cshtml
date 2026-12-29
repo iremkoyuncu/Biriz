@@ -1,0 +1,117 @@
+@{
+    ViewData["Title"] = "İşletme Paneli";
+    var isl = (Tablo)ViewBag.Isletme;
+    var urunler = (Tablo)ViewBag.Urunler;
+    var id = ViewBag.IsletmeId;
+    var isletmeler = ViewBag.Isletmeler as Tablo;
+    string H(string k) => isl.Tamam && isl.Satirlar.Count > 0 ? Bicim.Yaz(isl.Hucre(0, k)) : "—";
+}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-shop me-1"></i>@H("isletme_adi")</h4>
+        <div class="text-muted small">@H("isletme_turu") · @H("ilce_adi") / @H("il_adi") · @H("adres")</div>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        @if (isletmeler != null && isletmeler.Tamam)
+        {
+            <form method="get" class="d-flex gap-2 align-items-center">
+                <span class="small text-muted">İşletme:</span>
+                <select name="isletme" class="form-select form-select-sm" onchange="this.form.submit()">
+                    @for (int i = 0; i < isletmeler.Satirlar.Count; i++)
+                    {
+                        var v = isletmeler.Hucre(i, "isletme_id")?.ToString();
+                        <option value="@v" selected="@(v == id?.ToString())">@v · @isletmeler.Hucre(i, "isletme_adi")</option>
+                    }
+                </select>
+            </form>
+        }
+        <div class="bz-sayac py-2 px-3 text-center">
+            <div class="deger fs-4">@H("dayanisma_puani")</div>
+            <div class="etiket">Dayanışma puanı</div>
+        </div>
+    </div>
+</div>
+
+@if (id == null)
+{
+    <div class="alert alert-warning">Bu hesap bir işletmeye bağlı değil.</div>
+}
+else
+{
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100"><div class="card-header"><i class="bi bi-box-arrow-in-down me-1"></i>Stok girişi</div>
+            <div class="card-body">
+                <form asp-action="StokGirisi" method="post" class="vstack gap-2">
+                    <input type="hidden" name="isletme" value="@id" />
+                    <partial name="_UrunSecimi" model="urunler" />
+                    <div class="row g-2">
+                        <div class="col"><label class="form-label">Miktar</label><input name="miktar" type="number" min="1" value="20" class="form-control form-control-sm" required /></div>
+                        <div class="col"><label class="form-label">Alış fiyatı</label><input name="alisFiyati" type="number" step="0.01" min="0" value="25" class="form-control form-control-sm" /></div>
+                    </div>
+                    <div><label class="form-label">Son kullanma tarihi</label><input name="skt" type="date" class="form-control form-control-sm" /></div>
+                    <button class="btn btn-bz btn-sm">Stoğa ekle</button>
+                </form>
+            </div></div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100"><div class="card-header"><i class="bi bi-cart-check me-1"></i>Satış</div>
+            <div class="card-body">
+                <form asp-action="Satis" method="post" class="vstack gap-2">
+                    <input type="hidden" name="isletme" value="@id" />
+                    <partial name="_UrunSecimi" model="urunler" />
+                    <div><label class="form-label">Miktar</label><input name="miktar" type="number" min="1" value="1" class="form-control form-control-sm" required /></div>
+                    <div class="small text-muted">SKT'si en yakın partiden düşülür (FEFO). Stok yetmezse satış hiç yapılmaz.</div>
+                    <button class="btn btn-bz btn-sm">Satış yap</button>
+                </form>
+            </div></div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100"><div class="card-header"><i class="bi bi-bag-heart me-1"></i>Askıya bırak</div>
+            <div class="card-body">
+                <form asp-action="AskiyaBirak" method="post" class="vstack gap-2">
+                    <input type="hidden" name="isletme" value="@id" />
+                    <partial name="_UrunSecimi" model="urunler" />
+                    <div class="row g-2">
+                        <div class="col"><label class="form-label">Adet</label><input name="adet" type="number" min="1" value="2" class="form-control form-control-sm" required /></div>
+                        <div class="col"><label class="form-label">Bağışçı no</label><input name="bagisci" type="number" min="1" placeholder="boş = işletme" class="form-control form-control-sm" /></div>
+                    </div>
+                    <button class="btn btn-bz btn-sm">Askıya bırak</button>
+                </form>
+                <hr class="my-2" />
+                <form asp-action="AskidanVer" method="post" class="row g-2 align-items-end">
+                    <input type="hidden" name="isletme" value="@id" />
+                    <div class="col-4"><label class="form-label">Askı no</label><input name="askida" type="number" class="form-control form-control-sm" required /></div>
+                    <div class="col-4"><label class="form-label">Alıcı no</label><input name="alici" type="number" class="form-control form-control-sm" required /></div>
+                    <div class="col-4"><label class="form-label">Adet</label><input name="adet" type="number" min="1" value="1" class="form-control form-control-sm" required /></div>
+                    <div class="col-12"><button class="btn btn-outline-success btn-sm w-100">Askıdan teslim et</button></div>
+                </form>
+            </div></div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100"><div class="card-header"><i class="bi bi-recycle me-1"></i>İsraf yerine bağış</div>
+            <div class="card-body">
+                <form asp-action="BagisaDonustur" method="post" class="vstack gap-2">
+                    <input type="hidden" name="isletme" value="@id" />
+                    <div><label class="form-label">SKT'si kaç gün içinde dolacaklar?</label><input name="gun" type="number" min="0" max="30" value="3" class="form-control form-control-sm" /></div>
+                    <div class="small text-muted">Bu partiler bağış havuzuna aktarılır. İşletmenin ilinde aktif afet varsa bağış doğrudan o afete yazılır.</div>
+                    <button class="btn btn-warning btn-sm">Bağışa dönüştür</button>
+                </form>
+            </div></div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="card"><div class="card-header"><i class="bi bi-boxes me-1"></i>Stok durumu</div>
+            <div class="card-body p-0"><partial name="_Tablo" model="(Tablo)ViewBag.Stok" /></div></div>
+    </div>
+    <div class="col-xl-5 vstack gap-4">
+        <div class="card"><div class="card-header text-danger"><i class="bi bi-hourglass-split me-1"></i>SKT'si 3 gün içinde dolacaklar</div>
+            <div class="card-body p-0"><partial name="_Tablo" model="(Tablo)ViewBag.Skt" view-data='new ViewDataDictionary(ViewData) { ["Bos"] = "SKT riski olan ürün yok." }' /></div></div>
+        <div class="card"><div class="card-header"><i class="bi bi-bag-heart me-1"></i>Askıdaki ürünlerim</div>
+            <div class="card-body p-0"><partial name="_Tablo" model="(Tablo)ViewBag.Askilar" view-data='new ViewDataDictionary(ViewData) { ["Gizle"] = "durum" }' /></div></div>
+    </div>
+</div>
+}
